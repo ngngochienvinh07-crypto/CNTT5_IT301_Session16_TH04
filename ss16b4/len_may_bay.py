@@ -73,9 +73,10 @@ def board(passengers, k_text):
     try:
         count = int(k_text.strip())
     except (ValueError, AttributeError):
-        raise ValueError("Số khách phải từ 1 đến 4") from None
-    if not 1 <= count <= min(4, len(passengers)):
-        raise ValueError("Số khách phải từ 1 đến 4")
+        raise ValueError(f"Số khách phải từ 1 đến {min(4, len(passengers))}") from None
+    maximum = min(4, len(passengers))
+    if not 1 <= count <= maximum:
+        raise ValueError(f"Số khách phải từ 1 đến {maximum}")
     ordered = boarding_order(passengers)
     chosen = ordered[:count]
     selected_ids = {passenger[0] for passenger in chosen}

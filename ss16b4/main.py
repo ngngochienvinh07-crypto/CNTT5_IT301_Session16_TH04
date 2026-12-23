@@ -17,16 +17,19 @@ def main():
     passengers = make_passengers()
     while True:
         show_menu()
-        choice = input("Chọn chức năng: ").strip()
+        choice = input("Chọn chức năng (1-4): ").strip()
         try:
             match choice:
                 case "1":
-                    for number, passenger in enumerate(boarding_order(passengers), 1):
-                        ticket, group, seat = passenger
-                        print(f"{number}. {ticket} | {group} | ghế {seat}")
+                    if not passengers:
+                        print("Không còn khách chờ")
+                    else:
+                        for number, passenger in enumerate(boarding_order(passengers), 1):
+                            ticket, group, seat = passenger
+                            print(f"{number}. {ticket} | {group} | ghế {seat}")
                 case "2":
                     ticket = input("Mã vé: ")
-                    group = input("Nhóm: ")
+                    group = input("Nhóm (Hỗ trợ đặc biệt / SkyBoss / Thường): ")
                     seat = input("Ghế: ")
                     print(f"Đã check-in {check_in(passengers, ticket, group, seat)}")
                 case "3":
