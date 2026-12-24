@@ -35,9 +35,12 @@ def main():
                 case "3":
                     ids = board(passengers, input("Số khách: "))
                     print(f"Mời lên máy bay: {', '.join(ids)}")
-                    for number, passenger in enumerate(boarding_order(passengers), 1):
-                        ticket, group, seat = passenger
-                        print(f"{number}. {ticket} | {group} | ghế {seat}")
+                    if not passengers:
+                        print("Không còn khách chờ")
+                    else:
+                        for number, passenger in enumerate(boarding_order(passengers), 1):
+                            ticket, group, seat = passenger
+                            print(f"{number}. {ticket} | {group} | ghế {seat}")
                 case "4":
                     print(f"Còn {len(passengers)} khách chờ. Tạm biệt!")
                     break

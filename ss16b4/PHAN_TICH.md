@@ -4,56 +4,67 @@
 
 | Chức năng | Dữ liệu vào | Kết quả bình thường | Trường hợp bẫy |
 |---|---|---|---|
-| Xem thứ tự | Danh sách khách đã check-in | Danh sách khách theo thứ tự lên máy bay | Danh sách rỗng thì in Không còn khách chờ; không sửa danh sách gốc |
-| Check-in | Mã vé, nhóm, ghế dạng chuỗi | Mã vé chuẩn hóa và thêm khách | Báo lỗi mã sai, mã trùng, nhóm sai, ghế sai hoặc ghế đã có người |
-| Mời khách | Số khách dạng chuỗi | Mã khách được mời và xóa khỏi danh sách chờ | Báo lỗi nếu số không hợp lệ, nhỏ hơn 1 hoặc vượt số khách được phép mời |
-| Thoát | Lựa chọn menu | In số khách còn chờ và kết thúc | Lựa chọn ngoài 1 đến 4 được báo lỗi và menu tiếp tục |
+| Xem thứ tự | Danh sách khách đã check-in | Các khách theo thứ tự ưu tiên, hàng ghế, chữ ghế | Rỗng thì in Không còn khách chờ; chỉ xếp bản chép |
+| Check-in | Mã vé, nhóm và ghế dạng chuỗi | Thêm khách đã chuẩn hóa, trả mã in hoa | Báo lỗi mã sai hoặc trùng, nhóm sai, ghế sai hoặc đã có người; list không đổi |
+| Mời khách | k dạng chuỗi, từ 1 đến số khách đang chờ | Trả mã khách được mời và xóa họ khỏi list | k bằng 0, lớn hơn số khách đang chờ hoặc không phải số nguyên thì báo Số khách phải từ 1 đến n |
+| Thoát | Lựa chọn menu dạng chuỗi | In số khách còn chờ rồi kết thúc | Lựa chọn sai thì báo lỗi và tiếp tục menu |
+
+Thông báo check-in bẫy được in đúng như đề. Mã sai báo Mã vé phải có dạng VJ và 4 chữ số. Mã trùng báo Hành khách đã check-in cùng mã. Nhóm sai báo Nhóm phải là một trong: Hỗ trợ đặc biệt, SkyBoss, Thường. Ghế sai báo Ghế phải gồm hàng 1-40 và chữ A-F, ví dụ 31F. Ghế trùng báo Ghế cùng mã đã có người.
 
 ## 2. Luồng chương trình
 
 Mã giả
 
-Tạo danh sách khách mẫu
-Lặp menu cho đến khi chọn thoát
-Nếu chọn xem thì tạo bản chép, xếp bản chép rồi in
-Nếu chọn check-in thì chuẩn hóa và kiểm tra mã, nhóm, ghế, trùng mã và trùng ghế
-Nếu mọi dữ liệu hợp lệ thì thêm khách
-Nếu chọn mời thì kiểm tra số lượng, lấy các khách đầu theo thứ tự và xóa khỏi danh sách chờ
-Nếu dữ liệu lỗi thì in lỗi và tiếp tục menu
+Tạo danh sách mẫu
+Lặp lại menu
+Nếu chọn xem, xếp bản chép và in; nếu rỗng thì báo không còn khách chờ
+Nếu chọn check-in, chuẩn hóa rồi kiểm tra mã, nhóm, ghế và trùng lặp
+Chỉ thêm khách sau khi mọi kiểm tra đều qua
+Nếu chọn mời, đặt n bằng số khách đang chờ
+Kiểm tra k là số nguyên và 1 không lớn hơn k không lớn hơn n
+Xếp bản chép, lấy k khách đầu, xóa các mã đó khỏi list gốc
+Nếu dữ liệu sai thì in lỗi và quay lại menu
+Nếu chọn thoát thì kết thúc
 
 ## 3. Khóa so sánh ba tiêu chí
 
-Dùng khóa gồm hạng nhóm, số âm của hàng ghế và chữ ghế. Khóa nhóm tăng dần để Hỗ trợ đặc biệt đứng trước SkyBoss rồi Thường. Số âm của hàng làm hàng lớn hơn đứng trước. Chữ ghế tăng dần để A đứng trước F.
+Khóa là bộ (hạng nhóm, số âm của hàng ghế, chữ ghế). Hạng nhóm tăng từ Hỗ trợ đặc biệt đến SkyBoss rồi Thường. Hàng ghế dùng số âm để đảo chiều: hàng 31 thành -31, hàng 18 thành -18; -31 nhỏ hơn -18 nên hàng 31 đứng trước hàng 18 khi cùng nhóm. Chữ ghế giữ thứ tự tăng dần, nên A đứng trước F. So sánh tuple từ trái qua phải áp dụng đủ cả ba tiêu chí.
 
 ## 4. Insertion sort: giải thuật, lưu đồ, chạy tay
 
 Mã giả
 
-Sao chép danh sách khách
-Duyệt từ khách thứ hai đến cuối
+Sao chép từng khách để không sửa list check-in
+Với vị trí i từ 1 đến cuối list
 Lưu khách hiện tại và khóa của khách
-Dịch khách đứng trước sang phải khi khóa của họ lớn hơn khóa hiện tại
-Chèn khách hiện tại vào chỗ trống
-Trả về bản chép đã xếp
+Đặt j bằng i trừ 1
+Trong khi j không âm và khóa khách j lớn hơn khóa hiện tại
+Dịch khách j sang phải rồi giảm j một đơn vị
+Chèn khách hiện tại vào vị trí j cộng 1
+Trả về bản chép
 
 Lưu đồ dạng chữ
 
-Bắt đầu rồi sao chép danh sách
-Còn khách chưa xét thì lấy khách hiện tại
-So sánh khóa với khách phía trước
-Nếu khóa phía trước lớn hơn thì dịch sang phải và so sánh tiếp
-Nếu không lớn hơn thì chèn khách hiện tại
-Lặp đến hết rồi trả danh sách mới
+Bắt đầu rồi sao chép list
+Còn vị trí chưa xét thì lấy khách hiện tại và tạo khóa
+Còn khách phía trước có khóa lớn hơn thì dịch khách đó sang phải
+Hết khách cần dịch thì chèn khách hiện tại
+Còn vị trí thì quay lại bước lấy khách
+Hết list thì trả bản chép và kết thúc
 
-Chạy tay trên sáu khách mẫu
+Chạy tay trên sáu khách mẫu. Số so sánh ở đây tính mỗi lần so hai khóa.
 
-| Lượt chèn | Khách | So sánh và dịch | Danh sách sau lượt chèn |
+| Lượt | Khách chèn | So sánh và dịch | List sau lượt chèn |
 |---|---|---|---|
 | Bắt đầu | VJ1001 | Chưa có khách trước | VJ1001 |
-| 1 | VJ1002 | Dịch VJ1001 | VJ1002, VJ1001 |
-| 2 | VJ1003 | Dịch VJ1001; dừng trước VJ1002 | VJ1002, VJ1003, VJ1001 |
-| 3 | VJ1004 | Dịch VJ1001, VJ1003, VJ1002 | VJ1004, VJ1002, VJ1003, VJ1001 |
-| 4 | VJ1005 | Dịch VJ1001, VJ1003; dừng trước VJ1002 | VJ1004, VJ1002, VJ1005, VJ1003, VJ1001 |
-| 5 | VJ1006 | Dịch VJ1001, VJ1003, VJ1005; dừng trước VJ1002 | VJ1004, VJ1002, VJ1006, VJ1005, VJ1003, VJ1001 |
+| 1 | VJ1002 | So với VJ1001, dịch 1 khách | VJ1002, VJ1001 |
+| 2 | VJ1003 | So với VJ1001 rồi VJ1002; dịch VJ1001 | VJ1002, VJ1003, VJ1001 |
+| 3 | VJ1004 | So với VJ1001, VJ1003, VJ1002; dịch cả 3 | VJ1004, VJ1002, VJ1003, VJ1001 |
+| 4 | VJ1005 | So với VJ1001, VJ1003, VJ1002; dịch VJ1001 và VJ1003 | VJ1004, VJ1002, VJ1005, VJ1003, VJ1001 |
+| 5 | VJ1006 | So với VJ1001, VJ1003, VJ1005, VJ1002; dịch 3 khách | VJ1004, VJ1002, VJ1006, VJ1005, VJ1003, VJ1001 |
 
-Tổng số phép so sánh khóa là 13. Kết quả có Hỗ trợ đặc biệt trước, SkyBoss tiếp theo, rồi Thường. Trong nhóm Thường, hàng 31 đứng trước hàng 12 và ghế 31A đứng trước 31F.
+Tổng cộng 13 phép so sánh khóa. Kết quả là VJ1004, VJ1002, VJ1006, VJ1005, VJ1003, VJ1001. List passengers ban đầu giữ nguyên sau thao tác xem.
+
+## 5. Kiểm tra biên
+
+Với sáu khách đang chờ, k bằng 0 báo Số khách phải từ 1 đến 6; k bằng 7 cũng báo từ 1 đến 6. Với hai khách đang chờ, k bằng 3 báo từ 1 đến 2. Khi k bằng đúng số khách đang chờ, tất cả được xóa khỏi list. Lần xem tiếp theo in Không còn khách chờ.

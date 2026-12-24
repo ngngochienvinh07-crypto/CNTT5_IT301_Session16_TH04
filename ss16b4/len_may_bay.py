@@ -73,8 +73,8 @@ def board(passengers, k_text):
     try:
         count = int(k_text.strip())
     except (ValueError, AttributeError):
-        raise ValueError(f"Số khách phải từ 1 đến {min(4, len(passengers))}") from None
-    maximum = min(4, len(passengers))
+        raise ValueError(f"Số khách phải từ 1 đến {len(passengers)}") from None
+    maximum = len(passengers)
     if not 1 <= count <= maximum:
         raise ValueError(f"Số khách phải từ 1 đến {maximum}")
     ordered = boarding_order(passengers)
